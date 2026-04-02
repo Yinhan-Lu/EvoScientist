@@ -342,11 +342,7 @@ def _apply_auto_config(
 
     # OpenAI (native, not third-party routed): reasoning
     if provider == "openai" and not is_third_party and "reasoning" not in kwargs:
-        if _is_ccproxy_codex():
-            # ccproxy uses Chat Completions which doesn't support reasoning.
-            pass
-        else:
-            kwargs["reasoning"] = {"effort": "xhigh", "summary": "auto"}
+        kwargs["reasoning"] = {"effort": "xhigh", "summary": "auto"}
 
     # Google GenAI: surface thinking traces
     if provider == "google-genai":
@@ -432,11 +428,9 @@ def get_chat_model(
             kwargs["base_url"] = base_url
             _is_openai_proxy = _is_ccproxy_codex()
             if _is_openai_proxy:
-                # Default to Chat Completions for ccproxy: its Chat
-                # Completions → Responses API converter handles system messages
-                # correctly; its native Responses API endpoint does not.
-                # (User can override via EVOSCIENTIST_USE_RESPONSES_API=true.)
-                kwargs.setdefault("use_responses_api", False)
+                # Use Responses API for ccproxy (requires ccproxy >= 0.2.8
+                # with system message extraction fix).
+                kwargs.setdefault("use_responses_api", True)
                 # Default streaming off: ccproxy duplicates tool call names
                 # in streaming Chat Completions chunks.
                 kwargs.setdefault("streaming", False)
